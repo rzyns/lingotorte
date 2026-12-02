@@ -1,0 +1,20 @@
+# Local-only agent and memory directories linked from the primary checkout into
+# each Orca worktree. `.beads` is intentionally omitted because it is tracked and
+# `bd` resolves the canonical store automatically from linked Git worktrees.
+# `node_modules` is omitted so npm workspace links never point back to the
+# primary checkout.
+worktree:
+  sharedDirectories:
+    - .agents
+    - .hindsight
+
+# Ensure the fallback link step finishes before the agent reads `.agents/`.
+setupAgentStartupPolicy: wait-for-setup
+
+# Orca wraps each Windows setup line in `call`, which breaks bare batch `if`
+# statements, and runs POSIX hosts under `bash`. Delegating to Node keeps the
+# fallback cross-platform and links `.agents` even when `.git/info/exclude`
+# ignores individual entries inside `.agents/` rather than the folder itself.
+scripts:
+  setup: |
+    node scripts/setup-worktree.mjs
