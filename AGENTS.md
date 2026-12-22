@@ -75,3 +75,12 @@ Pass `repo="lingotorte"` on every Repowise call. Start with `get_overview`, use 
 `get_symbol` before reading files by hand, and `get_risk` before editing hotspot files.
 `_meta.indexed_commit` vs `live_head` tells you whether the index is behind this checkout;
 linked worktrees query the main checkout's index.
+
+## Cross-Machine Beads Shared Server
+
+Beads uses the Shared Dolt Server (`dolt.shared-server: true`, database `lt`) synced via `refs/dolt/data` on `git+https://github.com/rzyns/lingotorte.git`.
+
+- **New host bootstrap:** `dolt clone git+https://github.com/rzyns/lingotorte.git ~/.beads/shared-server/dolt/lt`, then run `bd dolt start && bd migrate schema`.
+- **Session boundaries:** Run `bd sync` at session start/end to pull and push issue state.
+- **Jailed workers:** Use `bd --sandbox` for read/local operations without remote auto-push.
+- **Merge conflicts:** If `bd sync` exits with code `2`, inspect and resolve with `bd conflicts`.

@@ -1,7 +1,9 @@
+import { spawnSync } from 'node:child_process';
 import { lstatSync, statSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const SHARED_LOCAL_DIRS = ['.agents', '.hindsight'];
+const BEADS_PULL_TIMEOUT_MS = 15_000;
 
 function isSamePath(left, right) {
   if (process.platform === 'win32') {
@@ -44,13 +46,31 @@ function linkOptionalLocalDir(rootPath, worktreePath, dirName) {
   }
 }
 
-const rawRootPath = process.env.ORCA_ROOT_PATH?.trim();
-if (!rawRootPath) process.exit(0);
-
-const rootPath = resolve(rawRootPath);
-const worktreePath = resolve(process.env.ORCA_WORKTREE_PATH?.trim() || process.cwd());
-if (isSamePath(rootPath, worktreePath)) process.exit(0);
-
-for (const dirName of SHARED_LOCAL_DIRS) {
-  linkOptionalLocalDir(rootPath, worktreePath, dirName);
+function pullBeadsBestEffort(worktreePath) {
+  // Non-fatal: worktree setup must succeed when offline, when `bd` is absent,
+  // or when the shared Dolt server is stopped.
+  try {
+    spawnSync('bd', ['dolt', 'pull'], {
+      cwd: worktreePath,
+      stdio: 'ignore',
+      timeout: BEADS_PULL_TIMEOUT_MS,
+      windowsHide: true,
+    });
+  } catch {
+    // Best-effort sync only.
+  }
 }
+
+const worktreePath = resolve(process.env.ORCA_WORKTREE_PATH?.trim() || process.cwd());
+const rawRootPath = process.env.ORCA_ROOT_PATH?.trim();
+
+if (rawRootPath) {
+  const rootPath = resolve(rawRootPath);
+  if (!isSamePath(rootPath, worktreePath)) {
+    for (const dirName of SHARED_LOCAL_DIRS) {
+      linkOptionalLocalDir(rootPath, worktreePath, dirName);
+    }
+  }
+}
+
+pullBeadsBestEffort(worktreePath);

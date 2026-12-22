@@ -13,8 +13,9 @@ setupAgentStartupPolicy: wait-for-setup
 
 # Orca wraps each Windows setup line in `call`, which breaks bare batch `if`
 # statements, and runs POSIX hosts under `bash`. Delegating to Node keeps the
-# fallback cross-platform and links `.agents` even when `.git/info/exclude`
-# ignores individual entries inside `.agents/` rather than the folder itself.
+# fallback cross-platform, links `.agents` even when `.git/info/exclude`
+# ignores individual entries inside `.agents/` rather than the folder itself,
+# and runs a timeout-bounded, non-fatal best-effort `bd dolt pull`.
 scripts:
   setup: |
     node scripts/setup-worktree.mjs

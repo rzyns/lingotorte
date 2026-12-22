@@ -67,6 +67,9 @@ backup/
 dolt-backup.json
 dolt-backup-state.json
 
+# Retired shadow JSONL export (Dolt refs/dolt/data is canonical)
+issues.jsonl
+
 # Per-project environment file (Dolt connection config, GH#2520)
 .env
 
